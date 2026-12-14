@@ -1,0 +1,31 @@
+name: Aikido Scan
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aikido-local-scan-repo:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    container:
+      image: aikidosecurity/local-scanner:latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: my-repo
+          persist-credentials: false
+
+      - name: Run Aikido scan
+        env:
+          AIKIDO_API_KEY: ${{ secrets.AIKIDO_API_KEY }}
+        run: >-
+          aikido-local-scanner scan my-repo
+          --repositoryname AIKIDO-SCAN-TEST
+          --branchname main
